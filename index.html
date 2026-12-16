@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SKY ROLL — スプライトスタッキング 3D回転ラボ</title>
+<meta name="description" content="ドット絵のスライスを積み重ね、360°どの角度でも消えない立体として回す技術のデモとゲーム。">
+<meta property="og:image" content="https://kumi0708.github.io/sprite-stacking-3d-rotation-lab/docs/images/hero.png">
+<link rel="icon" href="docs/images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#/play">SKY ROLL</a>
+  <nav>
+    <a id="tab-play" href="#/play" data-en="Play">遊ぶ</a>
+    <a id="tab-lab" href="#/lab" data-en="Lab">ラボ</a>
+    <a id="tab-how" href="#/how" data-en="How it works">しくみ</a>
+  </nav>
+  <div class="right"><button id="lang" class="text">English</button><a href="https://github.com/kumi0708/sprite-stacking-3d-rotation-lab">GitHub</a></div>
+</header>
+
+<main>
+<section id="play">
+  <div class="stage">
+    <canvas id="game" aria-label="SKY ROLL"></canvas>
+    <div id="hud" hidden>
+      <div><span id="score">000000</span> <span id="combo"></span></div>
+      <div id="lives">♥♥♥</div>
+      <div class="lift"><span data-en="Lift">揚力</span><i><b id="lift"></b></i></div>
+    </div>
+    <div id="title" class="card">
+      <h1>SKY ROLL</h1>
+      <p data-en="Tip the biplane onto its side and slip between the towers.">複葉機を真横に傾けて、塔の隙間をすり抜けろ。</p>
+      <button id="start" class="go" data-en="Take off">飛び立つ</button>
+      <dl>
+        <dt data-en="Arrows / WASD / drag">矢印・WASD・ドラッグ</dt><dd data-en="Fly">移動</dd>
+        <dt data-en="Hold Space / Roll">スペース・ロールを長押し</dt><dd data-en="Knife edge: fits through gaps">真横で飛ぶ(隙間を抜ける)</dd>
+        <dt data-en="Tap Space / Roll">スペース・ロールを短く</dt><dd data-en="Barrel roll: bounces shots back">横転(弾をはね返す)</dd>
+      </dl>
+    </div>
+    <div id="over" class="card" hidden>
+      <h2 data-en="Splashdown">着水</h2>
+      <p class="big" id="final">0</p>
+      <p><span data-en="Best">最高記録</span> <span id="best">0</span></p>
+      <button id="again" class="go" data-en="Fly again">もう一度飛ぶ</button>
+    </div>
+    <button id="roll-button" data-en="Roll">ロール</button>
+  </div>
+  <div class="under">
+    <button id="flat-toggle" aria-pressed="false" data-en="Draw with flat slices (F)">平らなスライスで描く (F)</button>
+    <button id="mute" aria-pressed="false" data-en="Mute (M)">消音 (M)</button>
+    <p data-en="Switch to flat slices and the plane disappears the moment it flies on its side. That is the problem this project solves.">平らなスライスに切り替えると、真横に傾けた瞬間に機体が消えます。これが、このプロジェクトで解決した問題です。</p>
+  </div>
+</section>
+
+<section id="lab" hidden>
+  <div class="bench">
+    <div class="view">
+      <canvas id="lab-canvas" width="132" height="132"></canvas>
+      <figure id="flat-box"><canvas id="flat-canvas" width="132" height="132"></canvas><figcaption><span data-en="Flat slices">平らなスライス</span> <b id="flat-count"></b></figcaption></figure>
+      <span id="stat"></span>
+      <div id="views" role="group">
+        <button data-view="final" aria-pressed="true" data-en="Final">完成</button>
+        <button data-view="samples" aria-pressed="false" data-en="Samples">サンプル</button>
+        <button data-view="depth" aria-pressed="false" data-en="Depth">深度</button>
+        <button data-view="normal" aria-pressed="false" data-en="Faces">面の向き</button>
+        <button data-view="flat" aria-pressed="false" data-en="Flat">平面</button>
+        <button data-view="classic" aria-pressed="false" data-en="Classic stack">従来方式</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div id="models"></div>
+      <label><span data-en="Roll">ロール</span><input id="roll" type="range" min="-180" max="180"><output id="roll-out"></output></label>
+      <label><span data-en="Pitch">ピッチ</span><input id="pitch" type="range" min="-180" max="180"><output id="pitch-out"></output></label>
+      <label><span data-en="Yaw">ヨー</span><input id="yaw" type="range" min="-180" max="180"><output id="yaw-out"></output></label>
+      <label><span data-en="Camera">カメラの高さ</span><input id="elev" type="range" min="-90" max="90"><output id="elev-out"></output></label>
+      <label><span data-en="Spread layers">層を離す</span><input id="gap" type="range" min="0" max="5" step="0.5"><output id="gap-out"></output></label>
+      <label><span data-en="Layers stacked">積む層の数</span><input id="layer" type="range" min="1" max="20"><output id="layer-out"></output></label>
+      <div class="row"><button id="edge" data-en="Go edge-on">真横にする</button><button id="reset" data-en="Reset">元に戻す</button></div>
+      <div class="row checks">
+        <label><input id="auto" type="checkbox" checked><span data-en="Auto spin">自動回転</span></label>
+        <label><input id="light" type="checkbox" checked><span data-en="Lighting">陰影</span></label>
+        <label><input id="outline" type="checkbox" checked><span data-en="Outline">輪郭線</span></label>
+      </div>
+      <div class="row">
+        <label class="pick"><span data-en="Samples">サンプル</span><select id="samples"><option value="4">4 × 4</option><option value="2">2 × 2</option><option value="1">1 × 1</option></select></label>
+        <label class="pick"><span data-en="Color">色の決め方</span><select id="vote"><option value="vote" data-en="Majority vote">多数決</option><option value="mean" data-en="Average">平均</option></select></label>
+      </div>
+    </div>
+  </div>
+  <div class="sheet">
+    <h2 data-en="Slices that make up this model">このモデルを作っているスライス</h2>
+    <p><span data-en="Each tile is one horizontal cut seen from above, starting at the bottom.">1マスが、真上から見た輪切り1枚。左上が一番下の層です。</span> <span id="sheet-info"></span></p>
+    <canvas id="sheet"></canvas>
+    <div class="row io">
+      <button id="save" data-en="Save as a slice strip">横並びのPNGで保存</button>
+      <label class="file"><span data-en="Load your own strip">自分のスライス画像を読み込む</span><input id="file" type="file" accept="image/png,image/webp"></label>
+      <label class="num"><span data-en="Layers">枚数</span><input id="count" type="number" min="1" max="256" value="16"></label>
+      <span id="import-msg" role="status"></span>
+    </div>
+  </div>
+</section>
+
+<section id="how" hidden>
+  <h1 data-en="How flat drawings become something you can roll">平らな絵が、回せる立体になるまで</h1>
+  <article><div><h2 data-en="Stack the slices">輪切りを積む</h2><p data-en="Draw the model as horizontal cuts and pile them up. This is ordinary sprite stacking, and it turns nicely around the vertical axis.">モデルを水平に輪切りにした絵を、下から順に積み上げます。ここまでは普通のスプライトスタッキングで、水平に回すだけならきれいに見えます。</p></div><canvas id="h1"></canvas></article>
+  <article><div><h2 data-en="Flat slices vanish edge-on">真横から見ると消える</h2><p data-en="A slice has no thickness. Look along it and it covers zero pixels, so the whole stack blinks out (left). Give every pixel a thickness of 1 and it stays solid (right).">スライスには厚みがありません。真横を向くと面積がゼロになり、全部の層が同時に消えます(左)。1ピクセルごとに厚み1を与えて立方体にすると、消えなくなります(右)。</p></div><div class="pair"><canvas id="h2a"></canvas><canvas id="h2b"></canvas></div></article>
+  <article><div><h2 data-en="Keep only the outer faces">外側の面だけ残す</h2><p data-en="Two touching cubes share a face nobody can see. Drop those once at load time, then each frame skip the directions that face away. The colors here show the six directions.">隣り合う立方体の間の面は、外から見えません。読み込み時に一度だけ取り除き、毎フレームでは裏を向いた方向を飛ばします。色は6つの面の向きを表します。</p></div><canvas id="h3"></canvas></article>
+  <article><div><h2 data-en="Remember the nearest surface">一番手前を覚える</h2><p data-en="After a roll, layer order no longer tells you what is in front. A depth buffer keeps the nearest surface per sample, so rotor, cabin and skids overlap correctly. Brighter is nearer.">回転させると、層の順番では前後が決まりません。サンプルごとに一番手前の面を記録し、ローターや機体、脚を正しく重ねます。明るいほど手前です。</p></div><canvas id="h4"></canvas></article>
+  <article><div><h2 data-en="Let 16 samples vote">16個のサンプルで多数決</h2><p data-en="Each final pixel looks at 4 × 4 samples (left). Taking the most common color keeps the palette crisp (middle). Averaging invents new, muddy colors (right).">1ピクセルの中を4 × 4に分けて調べます(左)。一番多い色を選べば、元の色のままくっきり仕上がります(中)。平均すると、元にない濁った色が生まれます(右)。</p></div><div class="pair"><canvas id="h5a"></canvas><canvas id="h5b"></canvas><canvas id="h5c"></canvas></div></article>
+  <article><div><h2 data-en="Move the parts, outline once">部品を動かし、輪郭は最後に一度</h2><p data-en="The wings turn around their own shoulder joints, then follow the body. Once every part is drawn, a single 1 px outline wraps the finished silhouette.">翼は付け根を軸に羽ばたいてから、体と一緒に回ります。全部の部品を描き終えたあと、完成した形の外側に1ピクセルの輪郭線を一度だけ引きます。</p></div><canvas id="h6"></canvas></article>
+</section>
+</main>
+<footer><p data-en='Built after reading <a href="https://www.spritecook.ai/blog/sprite-stacking-3d-rotation">SpriteCook’s article</a>. Code and models are original.'>技術の元になった記事: <a href="https://www.spritecook.ai/blog/sprite-stacking-3d-rotation">SpriteCook「Sprite stacking with full 3D rotation」</a>。コードとモデルは独自に作成しました。</p></footer>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
