@@ -16,11 +16,11 @@ There are no libraries and no WebGL: plain JavaScript fills every pixel. The mod
 
 <table>
 <tr>
-<td><img src="docs/images/model-biplane.gif" width="160" alt="Biplane"></td>
-<td><img src="docs/images/model-dragon.gif" width="160" alt="Dragon"></td>
-<td><img src="docs/images/model-helicopter.gif" width="160" alt="Helicopter"></td>
-<td><img src="docs/images/model-island.gif" width="160" alt="Floating island"></td>
-<td><img src="docs/images/model-car.gif" width="160" alt="Car"></td>
+<td><img src="docs/images/model-biplane.gif" width="138" alt="Biplane"></td>
+<td><img src="docs/images/model-dragon.gif" width="138" alt="Dragon"></td>
+<td><img src="docs/images/model-helicopter.gif" width="138" alt="Helicopter"></td>
+<td><img src="docs/images/model-island.gif" width="138" alt="Floating island"></td>
+<td><img src="docs/images/model-car.gif" width="138" alt="Car"></td>
 </tr>
 </table>
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ### 1. Stack the slices
 
-Start with horizontal cuts of the model. These are all 18 layers of the car, from the wheels and floor at top left to the roof at bottom right.
+Start with horizontal cuts of the model. These are all 18 layers of the car, from the wheels and floor at top left to the roof in the last filled tile. The bottom-right layer is empty padding.
 
 ![The car's 18 slices](docs/images/slices.png)
 

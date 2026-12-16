@@ -16,11 +16,11 @@
 
 <table>
 <tr>
-<td><img src="docs/images/model-biplane.gif" width="160" alt="複葉機"></td>
-<td><img src="docs/images/model-dragon.gif" width="160" alt="竜"></td>
-<td><img src="docs/images/model-helicopter.gif" width="160" alt="ヘリコプター"></td>
-<td><img src="docs/images/model-island.gif" width="160" alt="浮島"></td>
-<td><img src="docs/images/model-car.gif" width="160" alt="車"></td>
+<td><img src="docs/images/model-biplane.gif" width="138" alt="複葉機"></td>
+<td><img src="docs/images/model-dragon.gif" width="138" alt="竜"></td>
+<td><img src="docs/images/model-helicopter.gif" width="138" alt="ヘリコプター"></td>
+<td><img src="docs/images/model-island.gif" width="138" alt="浮島"></td>
+<td><img src="docs/images/model-car.gif" width="138" alt="車"></td>
 </tr>
 </table>
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ### 1. 輪切りを積む
 
-モデルを水平に切った絵を用意します。下は車の全18層で、左上が一番下(車輪と床)、右下が屋根です。
+モデルを水平に切った絵を用意します。下は車の全18層で、左上が一番下(車輪と床)、最後に絵のあるコマが屋根です(右下の1枚は余白)。
 
 ![車の18枚のスライス](docs/images/slices.png)
 
